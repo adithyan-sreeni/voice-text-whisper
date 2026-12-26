@@ -26,7 +26,7 @@ def read_recording(recording):
     return np.frombuffer(frames, dtype="<i2").astype(np.float32) / 32768.0
 
 
-st.title("Voice to Text")
+st.title("Voice to Text✨✨✨")
 audio = st.audio_input("Record your voice", sample_rate=whisper.audio.SAMPLE_RATE)
 
 if audio is not None and st.button("Transcribe"):
