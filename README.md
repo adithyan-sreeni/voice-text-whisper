@@ -131,3 +131,87 @@ The results include the transcript, word count, processing time, and detected sp
 - `diarization.py` identifies speaker turns and labels them.
 - `presentation.py` displays the app.
 - `requirements.txt` lists the Python packages to install.
+
+
+## Maker Faire project documentation
+
+**Project:** Voice to Text
+
+**Challenge week:** [Add the week number before submitting.]
+
+**Team members and city:** [Add maker handle(s) and city, or omit personal details if needed.]
+
+### The problem
+
+People who need a written record of a conversation often have to type it manually or replay the recording many times. This project helps students, makers, and small teams turn spoken conversations into text and see which speaker said each part.
+
+### Demo
+
+Add your own working demo before submitting. Replace these placeholders with real project evidence.
+
+- **Working demo video (60–120 seconds):** [Add a public video URL.]
+- **Finished app photo:** [Add photo.]
+- **Work in progress photo:** [Add photo.]
+- **Inside or setup photo:** [Add photo.]
+
+Show a real recording, the resulting transcript, and speaker labels. Get consent from everyone whose voice or image is included.
+
+### How it works
+
+The app records audio in Streamlit. Whisper turns the audio into words and timestamps. Pyannote estimates which speaker was talking during each timestamp. The app matches the two results and displays speaker labels.
+
+```mermaid
+flowchart LR
+    A[Microphone recording] --> B[Whisper speech recognition]
+    A --> C[Pyannote speaker detection]
+    B --> D[Match words to speaker times]
+    C --> D
+    D --> E[Transcript with speaker labels]
+```
+
+### Bill of materials
+
+This is a software-only project. It does not require physical parts.
+
+| Item | Quantity | Cost (₹) | Where to get it |
+|---|---:|---:|---|
+| Physical parts | 0 | 0 | Not applicable |
+| **Total** | | **₹0** | |
+
+### Build steps
+
+1. Install Python 3.11 and follow the setup section for your operating system below.
+2. Install the project packages with python -m pip install -r requirements.txt.
+3. For speaker labels, accept the Pyannote Community-1 model conditions and set your Hugging Face read token as described below.
+4. Start the app with streamlit run app.py.
+5. Open the local address shown in the terminal, usually http://localhost:8501.
+6. Choose the Whisper model and language. Keep speaker identification enabled and choose the number of speakers, or select automatic detection.
+7. Record a conversation and press Transcribe. The app shows the transcript, speaker labels, word count, and processing time.
+
+### Code and files
+
+- app.py handles recording and Whisper transcription.
+- diarization.py runs Pyannote speaker detection and adds speaker names.
+- presentation.py contains the Streamlit interface and styling.
+- requirements.txt lists the packages used by the app.
+
+Repository: [voice-text-whisper](https://github.com/adithyan-sreeni/voice-text-whisper)
+
+**Open-source license:** [Add the license you choose and include its license file in the repository before claiming this checklist item is complete.]
+
+### Proof it works
+
+Add a real demo video and at least three photos before submitting. Include a transcript from a consenting test conversation, or another real example that shows the app running. Do not include private recordings or personal information without permission.
+
+### What we learned
+
+- Speaker labels depend on how clearly and separately people speak. Overlapping voices can be difficult to identify.
+- A Hugging Face account must accept the Pyannote model conditions before the first download.
+- Larger speech models need more memory and can run more slowly on a CPU.
+- Next, we would test with more speakers and noisy rooms, improve transcript editing, and make exports available.
+
+### Credits and AI use
+
+This project uses OpenAI Whisper for speech recognition, Pyannote Audio for speaker diarization, and Streamlit for the web interface. Follow each project's license and terms when distributing the app.
+
+**AI disclosure:** ChatGPT was used to help draft and revise Python code, troubleshoot errors, and prepare project documentation. The maker should review the code, test the app, and verify this description before submission.
