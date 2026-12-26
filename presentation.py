@@ -1,3 +1,4 @@
+import logging
 import wave
 
 import streamlit as st
@@ -13,8 +14,15 @@ STYLE = """
     --red: #d51f32;
 }
 
-.stApp { background: var(--paper); color: var(--ink); }
-[data-testid="stHeader"] { background: transparent; }
+.stApp {
+    background: var(--paper);
+    color: var(--ink);
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
 [data-testid="stMainBlockContainer"] {
     max-width: 1120px;
     padding-top: 4rem;
@@ -42,17 +50,14 @@ STYLE = """
     color: var(--ink);
 }
 
-[data-testid="stVerticalBlockBorderWrapper"] > div,
-[data-testid="stVerticalBlock"][height] {
+[data-testid="stVerticalBlockBorderWrapper"] > div {
     border-color: var(--purple);
     border-radius: 0;
 }
 
-[data-baseweb="select"] > div {
-    border: 1px solid var(--purple);
+[data-testid="stVerticalBlock"][height] {
+    border-color: var(--purple);
     border-radius: 0;
-    background: var(--panel);
-    color: var(--ink);
 }
 
 .stButton > button {
@@ -67,7 +72,9 @@ STYLE = """
     width: 100%;
 }
 
-.stButton > button p { color: inherit; }
+.stButton > button p {
+    color: inherit;
+}
 
 .stButton > button:hover, .stButton > button:focus-visible {
     background: #ac1025;
@@ -94,67 +101,120 @@ STYLE = """
     border: 1px solid var(--purple);
 }
 
-[data-testid="stAlert"] p {
-    color: #fff;
+.stApp hr {
+    border-color: var(--purple);
+    opacity: 1;
 }
+
+[data-baseweb="select"] > div {
+    background: var(--panel);
+    border: 1px solid var(--purple);
+    border-radius: 0;
+    color: var(--ink);
+}
+[data-testid="stMetricValue"] {
+    color: var(--purple);
+    font-weight: 800;
+}
+</style>
 """
 
 
 def render_page(transcribe, sample_rate, model_vram, languages):
-    st.set_page_config(
-        page_title="Sound Transcriber",
-        page_icon=":studio_microphone:",
-        layout="wide",
-    )
+    st.set_page_config(page_title="Voice to Text", layout="wide")
     st.markdown(STYLE, unsafe_allow_html=True)
 
-    st.title("Whisper Transcriber")
-    st.caption("Record audio and turn speech into text in your browser.")
+    st.title("Voice to Text")
+    st.write("Record your voice and turn it into editable text.")
+    st.divider()
 
     model_column, language_column = st.columns(2)
-    with model_column:
-        model_size = st.selectbox(
-            "Model",
-            options=list(model_vram),
-            help="Larger models are more accurate but require more memory.",
-        )
 
-    language_items = sorted(languages.items(), key=lambda item: item[1].lower())
-    language_options = [("auto", "Detect automatically")] + [
-        (code, name.title()) for code, name in language_items
-    ]
-    language_labels = [label for _code, label in language_options]
+    with model_column:
+        model_size = st.selectbox("Model size", list(model_vram), index=2,
+                                  format_func=str.title)
+        st.caption(f"Approx. {model_vram[model_size]} GB VRAM; CPU fallback if needed.")
 
     with language_column:
-        language_label = st.selectbox("Language", options=language_labels)
+        language_options = {"Auto detect": None}
+        language_options.update({
+            name.title(): code
+            for code, name in sorted(languages.items(), key=lambda item: item[1])
+        })
+        language_name = st.selectbox("Language", list(language_options))
+        language = language_options[language_name]
 
-    selected_language = next(
-        code for code, label in language_options if label == language_label
-    )
-    language = None if selected_language == "auto" else selected_language
+    identify_speakers = st.checkbox("Identify multiple speakers", value=True)
 
-    recording = st.audio_input("Record a clip")
+    num_speakers = None
+    if identify_speakers:
+        num_speakers = st.selectbox(
+            "Number of speakers", [None, 2, 3, 4, 5, 6, 7, 8], index=1,
+            format_func=lambda count: "Auto detect" if count is None else str(count),
+            help="Choose the actual number of voices. Use Auto detect if unsure.",
+        )
 
-    if recording is None:
-        st.info("Record or upload an audio clip to begin.")
-        return
+    record_column, transcript_column = st.columns(2, gap="large")
 
-    recording_bytes = recording.getvalue()
-    st.audio(recording_bytes)
+    with record_column:
+        with st.container(border=True):
+            st.subheader("Record audio")
+            audio = st.audio_input(
+                "Record your voice",
+                sample_rate=sample_rate,
+                label_visibility="collapsed",
+            )
+            submitted = st.button(
+                "Transcribe",
+                disabled=audio is None,
+            )
 
-    if st.button("Transcribe", type="primary"):
-        with st.spinner("Transcribing..."):
+        recording = audio.getvalue() if audio is not None else None
+        request = (recording, model_size, language, identify_speakers, num_speakers)
+
+        if submitted and recording is not None:
+            st.session_state.pop("transcription", None)
             try:
-                result = transcribe(recording_bytes, model_size, language)
-            except Exception as error:
-                st.error(str(error))
-                return
+                with st.spinner("Transcribing and identifying speakers..." if identify_speakers
+                                else "Transcribing..."):
+                    result = transcribe(*request)
+                    st.session_state["transcription"] = (request, result)
+            except (EOFError, ValueError, wave.Error):
+                logging.exception("Recording or model configuration failed")
+                st.error("Could not read the recording or model settings. Try again.")
+            except (ImportError, OSError, RuntimeError) as error:
+                logging.exception("Whisper transcription failed")
+                st.error(f"Transcription failed. {error}")
 
-        st.subheader("Transcript")
-        st.write(result["text"] or "No speech was detected.")
+    with transcript_column:
+        with st.container(border=True):
+            st.subheader("Transcript")
+            saved = st.session_state.get("transcription")
 
-        count_column, time_column, language_column, device_column = st.columns(4)
-        count_column.metric("Words", result["word_count"])
-        time_column.metric("Processing", f"{result['processing_time']:.1f} s")
-        language_column.metric("Detected language", result["language"])
-        device_column.metric("Device", result["device"])
+            if saved is None or saved[0] != request:
+                st.caption("Your transcription will appear here.")
+            else:
+                result = saved[1]
+                if result["text"]:
+                    st.text_area("Transcription", value=result["text"], height=280,
+                                 label_visibility="collapsed")
+                else:
+                    st.info("No speech was detected. Try another recording.")
+
+                for warning in result.get("warnings", []):
+                    st.warning(warning)
+                has_count = result["speaker_count"] is not None
+                metrics = st.columns(3 if has_count else 2)
+                metrics[0].metric("Words", result["word_count"])
+                metrics[1].metric("Processing time", f'{result["processing_time"]:.2f} s')
+                if has_count:
+                    metrics[2].metric("Speakers", result["speaker_count"])
+                    if result["text"] and num_speakers and result["speaker_count"] < num_speakers:
+                        st.warning(
+                            f'Only {result["speaker_count"]} of {num_speakers} speakers '
+                            'could be matched to words. Try a longer recording with '
+                            'each person speaking separately for several seconds.'
+                        )
+
+                st.caption(f'{model_size.title()} · {result["language"]} · Whisper: {result["device"]}')
+                st.caption("Processing time excludes initial model loading.")
