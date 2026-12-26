@@ -137,9 +137,8 @@ The results include the transcript, word count, processing time, and detected sp
 
 **Project:** Voice to Text
 
-**Challenge week:** [Add the week number before submitting.]
+**Challenge week:** 1
 
-**Team members and city:** [Add maker handle(s) and city, or omit personal details if needed.]
 
 ### The problem
 
@@ -149,10 +148,10 @@ People who need a written record of a conversation often have to type it manuall
 
 Add your own working demo before submitting. Replace these placeholders with real project evidence.
 
-- **Working demo video (60–120 seconds):** [Add a public video URL.]
-- **Finished app photo:** [Add photo.]
-- **Work in progress photo:** [Add photo.]
-- **Inside or setup photo:** [Add photo.]
+- **Working demo video (60–120 seconds):** https://youtube.com/shorts/jmiwMuHt9Xk?si=XvM_X_QnxunA1VNB
+- **Finished app photo:** ![alt text](image.png)
+- **Work in progress photo:** 
+
 
 Show a real recording, the resulting transcript, and speaker labels. Get consent from everyone whose voice or image is included.
 
