@@ -151,6 +151,10 @@ Add your own working demo before submitting. Replace these placeholders with rea
 - **Working demo video (60–120 seconds):** https://youtube.com/shorts/jmiwMuHt9Xk?si=XvM_X_QnxunA1VNB
 - **Finished app photo:** ![alt text](image.png)
 - **Work in progress photo:** 
+image.png
+image.png
+image.png
+![alt text](image.png)
 
 
 Show a real recording, the resulting transcript, and speaker labels. Get consent from everyone whose voice or image is included.
